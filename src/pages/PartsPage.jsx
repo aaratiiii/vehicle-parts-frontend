@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getParts, addPart as addPartApi, deletePart as deletePartApi } from "../services/partService";
 import "./PartsPage.css";
 
 function PartsPage() {
@@ -12,11 +13,26 @@ function PartsPage() {
         stock: "",
     });
 
+    useEffect(() => {
+        loadParts();
+    }, []);
+
+    const loadParts = async () => {
+        try {
+            const result = await getParts();
+            const partsData = Array.isArray(result) ? result : result.data;
+            setParts(partsData || []);
+        } catch (error) {
+            console.log("LOAD PARTS ERROR:", error);
+            alert("Failed to load parts from backend");
+        }
+    };
+
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const addPart = (e) => {
+    const addPart = async (e) => {
         e.preventDefault();
 
         if (!formData.partName || !formData.partNumber || !formData.price || !formData.stock) {
@@ -24,25 +40,38 @@ function PartsPage() {
             return;
         }
 
-        const newPart = {
-            id: parts.length + 1,
-            ...formData,
-        };
+        try {
+            await addPartApi({
+                name: formData.partName,
+                partNumber: formData.partNumber,
+                price: Number(formData.price),
+                stockQuantity: Number(formData.stock),
+            });
 
-        setParts([...parts, newPart]);
+            await loadParts();
 
-        setFormData({
-            partName: "",
-            partNumber: "",
-            category: "",
-            vendor: "",
-            price: "",
-            stock: "",
-        });
+            setFormData({
+                partName: "",
+                partNumber: "",
+                category: "",
+                vendor: "",
+                price: "",
+                stock: "",
+            });
+        } catch (error) {
+            console.log("ADD PART ERROR:", error);
+            alert("Failed to add part");
+        }
     };
 
-    const deletePart = (id) => {
-        setParts(parts.filter((part) => part.id !== id));
+    const deletePart = async (id) => {
+        try {
+            await deletePartApi(id);
+            await loadParts();
+        } catch (error) {
+            console.log("DELETE PART ERROR:", error);
+            alert("Failed to delete part");
+        }
     };
 
     return (
@@ -67,12 +96,12 @@ function PartsPage() {
 
                 <div>
                     <h3>Low Stock</h3>
-                    <p>{parts.filter((part) => Number(part.stock) < 10).length}</p>
+                    <p>{parts.filter((part) => Number(part.stockQuantity) < 10).length}</p>
                 </div>
 
                 <div>
                     <h3>Total Stock</h3>
-                    <p>{parts.reduce((total, part) => total + Number(part.stock), 0)}</p>
+                    <p>{parts.reduce((total, part) => total + Number(part.stockQuantity), 0)}</p>
                 </div>
 
                 <div>
@@ -80,7 +109,7 @@ function PartsPage() {
                     <p>
                         Rs.{" "}
                         {parts.reduce(
-                            (total, part) => total + Number(part.price) * Number(part.stock),
+                            (total, part) => total + Number(part.price) * Number(part.stockQuantity),
                             0
                         )}
                     </p>
@@ -91,53 +120,12 @@ function PartsPage() {
                 <h2>Add New Part</h2>
 
                 <form className="parts-form" onSubmit={addPart}>
-                    <input
-                        type="text"
-                        name="partName"
-                        placeholder="Part name"
-                        value={formData.partName}
-                        onChange={handleChange}
-                    />
-
-                    <input
-                        type="text"
-                        name="partNumber"
-                        placeholder="Part number"
-                        value={formData.partNumber}
-                        onChange={handleChange}
-                    />
-
-                    <input
-                        type="text"
-                        name="category"
-                        placeholder="Category"
-                        value={formData.category}
-                        onChange={handleChange}
-                    />
-
-                    <input
-                        type="text"
-                        name="vendor"
-                        placeholder="Vendor name"
-                        value={formData.vendor}
-                        onChange={handleChange}
-                    />
-
-                    <input
-                        type="number"
-                        name="price"
-                        placeholder="Price"
-                        value={formData.price}
-                        onChange={handleChange}
-                    />
-
-                    <input
-                        type="number"
-                        name="stock"
-                        placeholder="Stock quantity"
-                        value={formData.stock}
-                        onChange={handleChange}
-                    />
+                    <input type="text" name="partName" placeholder="Part name" value={formData.partName} onChange={handleChange} />
+                    <input type="text" name="partNumber" placeholder="Part number" value={formData.partNumber} onChange={handleChange} />
+                    <input type="text" name="category" placeholder="Category" value={formData.category} onChange={handleChange} />
+                    <input type="text" name="vendor" placeholder="Vendor name" value={formData.vendor} onChange={handleChange} />
+                    <input type="number" name="price" placeholder="Price" value={formData.price} onChange={handleChange} />
+                    <input type="number" name="stock" placeholder="Stock quantity" value={formData.stock} onChange={handleChange} />
 
                     <button type="submit">+ Add Part</button>
                 </form>
@@ -175,29 +163,20 @@ function PartsPage() {
                         parts.map((part) => (
                             <tr key={part.id}>
                                 <td>{part.id}</td>
-                                <td>{part.partName}</td>
+                                <td>{part.name}</td>
                                 <td>{part.partNumber}</td>
                                 <td>{part.category || "N/A"}</td>
                                 <td>{part.vendor || "N/A"}</td>
                                 <td>Rs. {part.price}</td>
-                                <td>{part.stock}</td>
+                                <td>{part.stockQuantity}</td>
                                 <td>
-                                        <span
-                                            className={
-                                                Number(part.stock) < 10
-                                                    ? "stock-badge low"
-                                                    : "stock-badge available"
-                                            }
-                                        >
-                                            {Number(part.stock) < 10 ? "Low Stock" : "Available"}
-                                        </span>
+                                    <span className={Number(part.stockQuantity) < 10 ? "stock-badge low" : "stock-badge available"}>
+                                        {Number(part.stockQuantity) < 10 ? "Low Stock" : "Available"}
+                                    </span>
                                 </td>
                                 <td>
                                     <button className="edit-btn">Edit</button>
-                                    <button
-                                        className="delete-btn"
-                                        onClick={() => deletePart(part.id)}
-                                    >
+                                    <button className="delete-btn" onClick={() => deletePart(part.id)}>
                                         Delete
                                     </button>
                                 </td>
