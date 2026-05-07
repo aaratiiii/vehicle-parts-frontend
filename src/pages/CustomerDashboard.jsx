@@ -1,7 +1,10 @@
 import "./CustomerDashboard.css";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-function CustomerDashboard({ openProfile }) {
+function CustomerDashboard() {
+    const navigate = useNavigate();
+
     const [history] = useState([
         { date: "2026-04-20", part: "Brake Pad", status: "Completed", notes: "-" },
         { date: "2026-04-22", part: "Oil Filter", status: "Pending", notes: "Urgent" },
@@ -36,7 +39,7 @@ function CustomerDashboard({ openProfile }) {
                 </div>
 
                 <div className="top-actions">
-                    <button className="profile-btn" onClick={openProfile}>
+                    <button className="profile-btn" onClick={() => navigate("/customer/profile")}>
                         Manage Profile
                     </button>
                     <span className="customer-badge">Customer</span>

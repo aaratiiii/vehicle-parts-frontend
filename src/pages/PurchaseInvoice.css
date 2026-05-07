@@ -1,0 +1,271 @@
+.purchase-page {
+    background: #ffffff;
+    border-radius: 30px;
+    padding: 34px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+}
+
+.purchase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0f766e, #14b8a6);
+    color: white;
+    border-radius: 28px;
+    padding: 34px 38px;
+    margin-bottom: 30px;
+}
+
+.section-label {
+    color: #d1fae5;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.purchase-header h2 {
+    font-size: 34px;
+    margin: 0;
+    color: white;
+}
+
+.purchase-header p {
+    margin-top: 8px;
+    color: #ecfeff;
+}
+
+.invoice-badge {
+    background: white;
+    color: #0f766e;
+    padding: 16px 24px;
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+.purchase-invoice-form {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.invoice-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 28px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 800;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+    height: 50px;
+    padding: 0 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 16px;
+    font-size: 15px;
+    background: #ffffff;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #0f766e;
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+}
+
+.full-width {
+    grid-column: span 2;
+}
+
+.items-card,
+.stock-note,
+.invoice-summary {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.items-card h3,
+.stock-note h3,
+.invoice-summary h3 {
+    margin: 0 0 18px;
+    color: #111827;
+    font-size: 24px;
+    text-align: center;
+}
+
+.items-table {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.items-header {
+    display: grid;
+    grid-template-columns: 1.3fr 1.7fr 0.7fr 1fr 1fr;
+    gap: 12px;
+    background: #e5e7eb;
+    padding: 16px;
+    border-radius: 16px;
+    font-weight: 800;
+    color: #111827;
+    text-align: center;
+}
+
+.items-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1.7fr 0.7fr 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.items-row input {
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 14px;
+    font-size: 14px;
+}
+
+.items-row strong {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    padding: 13px;
+    border-radius: 14px;
+    color: #111827;
+    text-align: center;
+}
+
+.add-item-btn {
+    margin: 18px auto 0;
+    display: block;
+    border: 2px dashed #0f766e;
+    background: #ffffff;
+    color: #0f766e;
+    padding: 13px 22px;
+    border-radius: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.add-item-btn:hover {
+    background: #ecfdf5;
+}
+
+.invoice-bottom {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 24px;
+}
+
+.stock-note {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stock-note p {
+    color: #6b7280;
+    line-height: 1.7;
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+}
+
+.invoice-summary {
+    background: #ffffff;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.summary-line span {
+    color: #6b7280;
+    font-weight: 700;
+}
+
+.summary-line strong {
+    color: #111827;
+    font-weight: 800;
+}
+
+.summary-line.total {
+    font-size: 20px;
+    border-bottom: none;
+    margin-top: 4px;
+}
+
+.create-invoice-btn {
+    width: 100%;
+    margin-top: 20px;
+    height: 54px;
+    background: #0f766e;
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.create-invoice-btn:hover {
+    background: #115e59;
+}
+
+@media (max-width: 900px) {
+    .purchase-header,
+    .invoice-bottom {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .invoice-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: span 1;
+    }
+
+    .items-header,
+    .items-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.remove-item-btn {
+    border: none;
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.remove-item-btn:hover {
+    background: #fecaca;
+}
+
+.items-row select {
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 14px;
+    font-size: 14px;
+    background: #ffffff;
+}

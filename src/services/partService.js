@@ -4,7 +4,7 @@ const API_URL = "http://localhost:5200/api/Parts";
 
 export const getParts = async () => {
     const res = await axios.get(API_URL);
-    return res.data; // ✅ IMPORTANT
+    return res.data;
 };
 
 export const addPart = async (data) => {

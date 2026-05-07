@@ -1,15 +1,35 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./StaffDashboard.css";
 
 function StaffDashboard() {
-    const [customers, setCustomers] = useState([]);
-    const [search, setSearch] = useState("");
+    const navigate = useNavigate();
 
-    const [customerForm, setCustomerForm] = useState({
-        name: "",
-        phone: "",
-        vehicle: "",
-    });
+    const handleLogout = () => {
+        localStorage.removeItem("user");
+        navigate("/");
+    };
+
+    const [customers] = useState([
+        {
+            id: 1,
+            name: "Ram Sharma",
+            phone: "9800000000",
+            vehicle: "BA 12 PA 3456",
+            history: "Brake Pad",
+            creditStatus: "Clear",
+        },
+        {
+            id: 2,
+            name: "Sita Thapa",
+            phone: "9811111111",
+            vehicle: "BA 15 CHA 7788",
+            history: "Oil Filter",
+            creditStatus: "Pending",
+        },
+    ]);
+
+    const [search, setSearch] = useState("");
 
     const [invoice, setInvoice] = useState({
         part: "",
@@ -17,47 +37,41 @@ function StaffDashboard() {
         quantity: "",
     });
 
-    const handleCustomerChange = (e) => {
-        setCustomerForm({ ...customerForm, [e.target.name]: e.target.value });
-    };
-
-    const addCustomer = () => {
-        if (!customerForm.name || !customerForm.phone) {
-            alert("Fill required fields");
-            return;
-        }
-
-        setCustomers([...customers, { id: customers.length + 1, ...customerForm }]);
-
-        setCustomerForm({ name: "", phone: "", vehicle: "" });
-    };
-
     const handleInvoiceChange = (e) => {
         setInvoice({ ...invoice, [e.target.name]: e.target.value });
     };
 
-    const total = invoice.price * invoice.quantity;
+    const total = Number(invoice.price) * Number(invoice.quantity);
     const discount = total > 5000 ? total * 0.1 : 0;
     const finalAmount = total - discount;
 
     const filteredCustomers = customers.filter((c) =>
         c.name.toLowerCase().includes(search.toLowerCase()) ||
-        c.phone.includes(search)
+        c.phone.includes(search) ||
+        c.vehicle.toLowerCase().includes(search.toLowerCase())
     );
 
     return (
         <div className="staff-layout">
-
-            {/* HEADER */}
             <div className="staff-topbar">
                 <div>
                     <h1>Staff Dashboard</h1>
                     <p>Manage customers, sales, and invoices</p>
                 </div>
-                <span className="staff-badge">Staff</span>
+
+                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                    <Link to="/staff/customer-register" className="register-btn">
+                        + Register Customer
+                    </Link>
+
+                    <span className="staff-badge">Staff</span>
+
+                    <button className="logout-btn" onClick={handleLogout}>
+                        Logout
+                    </button>
+                </div>
             </div>
 
-            {/* STATS */}
             <div className="staff-stats">
                 <div>
                     <h3>Total Customers</h3>
@@ -75,27 +89,32 @@ function StaffDashboard() {
                 </div>
             </div>
 
-            {/* GRID */}
             <div className="staff-grid">
-
-                {/* ADD CUSTOMER */}
-                <div className="card">
-                    <h2>Register Customer</h2>
-
-                    <input name="name" placeholder="Name" value={customerForm.name} onChange={handleCustomerChange} />
-                    <input name="phone" placeholder="Phone" value={customerForm.phone} onChange={handleCustomerChange} />
-                    <input name="vehicle" placeholder="Vehicle Number" value={customerForm.vehicle} onChange={handleCustomerChange} />
-
-                    <button onClick={addCustomer}>+ Add Customer</button>
-                </div>
-
-                {/* SELL PART */}
                 <div className="card">
                     <h2>Create Sales Invoice</h2>
 
-                    <input name="part" placeholder="Part Name" onChange={handleInvoiceChange} />
-                    <input name="price" placeholder="Price" type="number" onChange={handleInvoiceChange} />
-                    <input name="quantity" placeholder="Quantity" type="number" onChange={handleInvoiceChange} />
+                    <input
+                        name="part"
+                        placeholder="Part Name"
+                        value={invoice.part}
+                        onChange={handleInvoiceChange}
+                    />
+
+                    <input
+                        name="price"
+                        placeholder="Price"
+                        type="number"
+                        value={invoice.price}
+                        onChange={handleInvoiceChange}
+                    />
+
+                    <input
+                        name="quantity"
+                        placeholder="Quantity"
+                        type="number"
+                        value={invoice.quantity}
+                        onChange={handleInvoiceChange}
+                    />
 
                     <div className="invoice-summary">
                         <p>Total: Rs. {total || 0}</p>
@@ -106,14 +125,49 @@ function StaffDashboard() {
                     <button className="invoice-btn">Generate Invoice</button>
                 </div>
 
+                <div className="card">
+                    <div className="table-header">
+                        <h2>Recent Customers</h2>
+                        <input
+                            placeholder="Search..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Vehicle</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        {filteredCustomers.length === 0 ? (
+                            <tr>
+                                <td colSpan="3">No customers found</td>
+                            </tr>
+                        ) : (
+                            filteredCustomers.map((c) => (
+                                <tr key={c.id}>
+                                    <td>{c.name}</td>
+                                    <td>{c.phone}</td>
+                                    <td>{c.vehicle}</td>
+                                </tr>
+                            ))
+                        )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            {/* CUSTOMER LIST */}
             <div className="card">
                 <div className="table-header">
                     <h2>Customer Records</h2>
                     <input
-                        placeholder="Search..."
+                        placeholder="Search by name, phone or vehicle..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -126,13 +180,15 @@ function StaffDashboard() {
                         <th>Name</th>
                         <th>Phone</th>
                         <th>Vehicle</th>
+                        <th>Purchase History</th>
+                        <th>Credit Status</th>
                     </tr>
                     </thead>
 
                     <tbody>
                     {filteredCustomers.length === 0 ? (
                         <tr>
-                            <td colSpan="4">No customers</td>
+                            <td colSpan="6">No customers</td>
                         </tr>
                     ) : (
                         filteredCustomers.map((c) => (
@@ -141,13 +197,14 @@ function StaffDashboard() {
                                 <td>{c.name}</td>
                                 <td>{c.phone}</td>
                                 <td>{c.vehicle}</td>
+                                <td>{c.history || "N/A"}</td>
+                                <td>{c.creditStatus || "Clear"}</td>
                             </tr>
                         ))
                     )}
                     </tbody>
                 </table>
             </div>
-
         </div>
     );
 }

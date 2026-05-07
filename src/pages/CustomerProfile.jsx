@@ -1,6 +1,9 @@
 import "./CustomerDashboard.css";
+import { useNavigate } from "react-router-dom";
 
-function CustomerProfile({ goBack }) {
+function CustomerProfile() {
+    const navigate = useNavigate();
+
     const handleSubmit = (e) => {
         e.preventDefault();
         alert("Profile updated successfully!");
@@ -14,7 +17,7 @@ function CustomerProfile({ goBack }) {
                     <p>Manage your personal and vehicle details</p>
                 </div>
 
-                <button className="profile-btn" onClick={goBack}>
+                <button className="profile-btn" onClick={() => navigate("/customer")}>
                     Back to Dashboard
                 </button>
             </div>

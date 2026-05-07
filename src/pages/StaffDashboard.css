@@ -196,3 +196,47 @@ td {
         align-items: flex-start;
     }
 }
+
+.register-btn {
+    background: #2563eb;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.register-btn:hover {
+    background: #1d4ed8;
+}
+
+
+.staff-grid.single {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.staff-grid.single .card {
+    grid-column: 1 / 2;
+}
+
+@media (max-width: 900px) {
+    .staff-grid.single {
+        grid-template-columns: 1fr;
+    }
+}
+
+.logout-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #dc2626;
+}

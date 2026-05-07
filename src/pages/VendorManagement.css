@@ -1,0 +1,75 @@
+.vendor-management-container {
+    padding: 24px;
+}
+
+.vendor-management-container h2 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: #0f766e;
+}
+
+.vendor-management-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 22px;
+    margin-bottom: 26px;
+    padding: 36px 48px;
+}
+
+.vendor-management-form input {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    border: 1px solid #d1d5db;
+    outline: none;
+    font-size: 15px;
+}
+
+.vendor-management-form input:focus {
+    border-color: #2563eb;
+}
+
+.vendor-management-form button {
+    width: 100%;
+    height: 48px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+
+.vendor-management-form button[type="button"] {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.vendor-management-form button:hover {
+    background: #115e59;
+}
+
+.vendor-management-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.vendor-management-table th, .vendor-management-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.vendor-management-table th {
+    background: #f5f7fb;
+    color: #0f766e;
+}
+
+.vendor-management-table tr:hover {
+    background: #f9fafb;
+}

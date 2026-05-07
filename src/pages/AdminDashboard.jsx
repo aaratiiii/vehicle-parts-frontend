@@ -1,9 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import PartsPage from "./PartsPage";
+import PurchaseInvoice from "./PurchaseInvoice";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
     const [activePage, setActivePage] = useState("dashboard");
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const user = JSON.parse(localStorage.getItem("user"));
+
+        if (!user || user.role !== "Admin") {
+            navigate("/");
+        }
+    }, [navigate]);
+
+    const handleLogout = () => {
+        localStorage.removeItem("user");
+        navigate("/");
+    };
 
     const menuItems = [
         { id: "dashboard", label: "Dashboard" },
@@ -34,23 +50,38 @@ function AdminDashboard() {
 
                 <p className="menu-title">ACCOUNT</p>
                 <button>Settings</button>
-                <button>Logout</button>
+                <button onClick={handleLogout}>Logout</button>
             </aside>
 
             <main className="main-content">
-                <div className="topbar">
-                    <div>
-                        <h1>Admin Dashboard</h1>
-                        <p>Vehicle Parts Selling & Inventory Management System</p>
-                    </div>
+                {activePage === "dashboard" && (
+                    <div className="topbar">
+                        <div>
+                            <h1>Admin Dashboard</h1>
+                            <p>Vehicle Parts Selling & Inventory Management System</p>
+                        </div>
 
-                    <div className="top-actions">
-                        <button className="add-btn" onClick={() => setActivePage("parts")}>
-                            + Add Part
-                        </button>
-                        <span className="admin-badge">Admin</span>
+                        <div className="top-actions">
+                            <span className="admin-badge">Admin</span>
+                        </div>
                     </div>
-                </div>
+                )}
+
+                {activePage === "parts" && (
+                    <div className="topbar">
+                        <div>
+                            <h1>Parts Management</h1>
+                            <p>Manage vehicle parts inventory</p>
+                        </div>
+
+                        <div className="top-actions">
+                            <button className="add-btn" onClick={() => setActivePage("parts")}>
+                                + Add Part
+                            </button>
+                            <span className="admin-badge">Admin</span>
+                        </div>
+                    </div>
+                )}
 
                 {activePage === "dashboard" && (
                     <>
@@ -171,7 +202,9 @@ function AdminDashboard() {
 
                 {activePage === "parts" && <PartsPage />}
 
-                {activePage !== "dashboard" && activePage !== "parts" && (
+                {activePage === "purchase" && <PurchaseInvoice />}
+
+                {activePage !== "dashboard" && activePage !== "parts" && activePage !== "purchase" && (
                     <section className="panel">
                         <h2>{menuItems.find((item) => item.id === activePage)?.label}</h2>
                         <p>This section will be developed according to the coursework feature requirement.</p>
