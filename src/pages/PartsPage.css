@@ -208,3 +208,95 @@
         gap: 15px;
     }
 }
+
+.view-inventory-btn {
+    border: none;
+    background: #0f766e;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.inventory-controls {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.inventory-controls input,
+.inventory-controls select {
+    height: 46px;
+    border: 1px solid #d1d5db;
+    border-radius: 14px;
+    padding: 0 15px;
+    font-size: 14px;
+}
+
+.part-image-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #ccfbf1;
+    color: #0f766e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.stock-number {
+    padding: 7px 12px;
+    border-radius: 14px;
+    font-weight: 800;
+}
+
+.stock-number.good {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.stock-number.low {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.stock-number.out {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.stock-badge.out {
+    background: #111827;
+    color: white;
+}
+
+.pagination {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+}
+
+.pagination button {
+    border: none;
+    background: #0f766e;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pagination button:disabled {
+    background: #d1d5db;
+    cursor: not-allowed;
+}
+
+.pagination span {
+    font-weight: 700;
+    color: #374151;
+}

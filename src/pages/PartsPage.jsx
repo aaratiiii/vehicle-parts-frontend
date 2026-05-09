@@ -10,6 +10,13 @@ import "./PartsPage.css";
 function PartsPage() {
     const [parts, setParts] = useState([]);
     const [editingId, setEditingId] = useState(null);
+    const [search, setSearch] = useState("");
+    const [stockFilter, setStockFilter] = useState("all");
+    const [sortBy, setSortBy] = useState("id");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [showFullInventory, setShowFullInventory] = useState(false);
+
+    const itemsPerPage = showFullInventory ? 10 : 5;
 
     const [formData, setFormData] = useState({
         partName: "",
@@ -91,7 +98,7 @@ function PartsPage() {
             partName: part.name || "",
             partNumber: part.partNumber || "",
             category: part.category || "",
-            vendor: part.vendor || "",
+            vendor: part.vendorName || "",
             price: part.price || "",
             stock: part.stockQuantity || "",
         });
@@ -106,6 +113,43 @@ function PartsPage() {
             alert("Failed to delete part");
         }
     };
+
+    const getStockStatus = (stock) => {
+        if (Number(stock) === 0) return "Out of Stock";
+        if (Number(stock) < 10) return "Low Stock";
+        return "Available";
+    };
+
+    const filteredParts = parts
+        .filter((part) => {
+            const keyword = search.toLowerCase();
+
+            const matchesSearch =
+                part.name?.toLowerCase().includes(keyword) ||
+                part.partNumber?.toLowerCase().includes(keyword) ||
+                part.category?.toLowerCase().includes(keyword) ||
+                part.vendorName?.toLowerCase().includes(keyword);
+
+            const stock = Number(part.stockQuantity);
+
+            const matchesStock =
+                stockFilter === "all" ||
+                (stockFilter === "available" && stock >= 10) ||
+                (stockFilter === "low" && stock > 0 && stock < 10) ||
+                (stockFilter === "out" && stock === 0);
+
+            return matchesSearch && matchesStock;
+        })
+        .sort((a, b) => {
+            if (sortBy === "name") return a.name.localeCompare(b.name);
+            if (sortBy === "price") return Number(b.price) - Number(a.price);
+            if (sortBy === "stock") return Number(a.stockQuantity) - Number(b.stockQuantity);
+            return Number(b.id) - Number(a.id);
+        });
+
+    const totalPages = Math.ceil(filteredParts.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const paginatedParts = filteredParts.slice(startIndex, startIndex + itemsPerPage);
 
     return (
         <div className="parts-page">
@@ -175,13 +219,55 @@ function PartsPage() {
             <section className="parts-card">
                 <div className="parts-table-header">
                     <h2>Parts Inventory List</h2>
-                    <input type="text" placeholder="Search parts..." />
+
+                    <button
+                        className="view-inventory-btn"
+                        onClick={() => {
+                            setShowFullInventory(!showFullInventory);
+                            setCurrentPage(1);
+                        }}
+                    >
+                        {showFullInventory ? "Compact View" : "View Full Inventory"}
+                    </button>
+                </div>
+
+                <div className="inventory-controls">
+                    <input
+                        type="text"
+                        placeholder="Search by part, number, category or vendor..."
+                        value={search}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                    />
+
+                    <select
+                        value={stockFilter}
+                        onChange={(e) => {
+                            setStockFilter(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                    >
+                        <option value="all">All Stock</option>
+                        <option value="available">Available</option>
+                        <option value="low">Low Stock</option>
+                        <option value="out">Out of Stock</option>
+                    </select>
+
+                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                        <option value="id">Newest First</option>
+                        <option value="name">Sort by Name</option>
+                        <option value="price">Highest Price</option>
+                        <option value="stock">Lowest Stock</option>
+                    </select>
                 </div>
 
                 <table className="parts-table">
                     <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Image</th>
                         <th>Part Name</th>
                         <th>Part No.</th>
                         <th>Category</th>
@@ -194,40 +280,94 @@ function PartsPage() {
                     </thead>
 
                     <tbody>
-                    {parts.length === 0 ? (
+                    {paginatedParts.length === 0 ? (
                         <tr>
-                            <td colSpan="9" className="empty-row">
-                                No parts available. Add your first vehicle part.
+                            <td colSpan="10" className="empty-row">
+                                No parts available.
                             </td>
                         </tr>
                     ) : (
-                        parts.map((part) => (
-                            <tr key={part.id}>
-                                <td>{part.id}</td>
-                                <td>{part.name}</td>
-                                <td>{part.partNumber}</td>
-                                <td>{part.category || "N/A"}</td>
-                                <td>{part.vendorName || "N/A"}</td>
-                                <td>Rs. {part.price}</td>
-                                <td>{part.stockQuantity}</td>
-                                <td>
-                                    <span className={Number(part.stockQuantity) < 10 ? "stock-badge low" : "stock-badge available"}>
-                                        {Number(part.stockQuantity) < 10 ? "Low Stock" : "Available"}
-                                    </span>
-                                </td>
-                                <td>
-                                    <button className="edit-btn" onClick={() => editPart(part)}>
-                                        Edit
-                                    </button>
-                                    <button className="delete-btn" onClick={() => deletePart(part.id)}>
-                                        Delete
-                                    </button>
-                                </td>
-                            </tr>
-                        ))
+                        paginatedParts.map((part) => {
+                            const status = getStockStatus(part.stockQuantity);
+
+                            return (
+                                <tr key={part.id}>
+                                    <td>{part.id}</td>
+
+                                    <td>
+                                        <div className="part-image-box">
+                                            {part.name?.charAt(0).toUpperCase()}
+                                        </div>
+                                    </td>
+
+                                    <td>{part.name}</td>
+                                    <td>{part.partNumber}</td>
+                                    <td>{part.category || "N/A"}</td>
+                                    <td>{part.vendorName || "N/A"}</td>
+                                    <td>Rs. {part.price}</td>
+
+                                    <td>
+                                        <span
+                                            className={
+                                                Number(part.stockQuantity) === 0
+                                                    ? "stock-number out"
+                                                    : Number(part.stockQuantity) < 10
+                                                        ? "stock-number low"
+                                                        : "stock-number good"
+                                            }
+                                        >
+                                            {part.stockQuantity}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            className={
+                                                status === "Out of Stock"
+                                                    ? "stock-badge out"
+                                                    : status === "Low Stock"
+                                                        ? "stock-badge low"
+                                                        : "stock-badge available"
+                                            }
+                                        >
+                                            {status}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <button className="edit-btn" onClick={() => editPart(part)}>
+                                            Edit
+                                        </button>
+                                        <button className="delete-btn" onClick={() => deletePart(part.id)}>
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            );
+                        })
                     )}
                     </tbody>
                 </table>
+
+                <div className="pagination">
+                    <button
+                        disabled={currentPage === 1}
+                        onClick={() => setCurrentPage(currentPage - 1)}
+                    >
+                        Previous
+                    </button>
+
+                    <span>
+                        Page {currentPage} of {totalPages || 1}
+                    </span>
+
+                    <button
+                        disabled={currentPage === totalPages || totalPages === 0}
+                        onClick={() => setCurrentPage(currentPage + 1)}
+                    >
+                        Next
+                    </button>
+                </div>
             </section>
         </div>
     );
