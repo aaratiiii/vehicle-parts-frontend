@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import PartsPage from "./PartsPage";
 import PurchaseInvoice from "./PurchaseInvoice";
 import LowStockAlerts from "./LowStockAlerts";
 import StaffManagement from "./StaffManagement";
 import VendorManagement from "./VendorManagement";
+
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
-
     const [activePage, setActivePage] = useState("dashboard");
     const [lowStockCount, setLowStockCount] = useState(0);
+    const [totalParts, setTotalParts] = useState(0);
 
     const navigate = useNavigate();
 
@@ -19,25 +21,24 @@ function AdminDashboard() {
 
         if (!user || user.role !== "Admin") {
             navigate("/");
+            return;
         }
 
-        loadLowStockCount();
-
+        loadDashboardData();
     }, [navigate]);
 
-    const loadLowStockCount = async () => {
-
+    const loadDashboardData = async () => {
         try {
-
             const response = await fetch("http://localhost:5200/api/Parts");
             const data = await response.json();
+
+            setTotalParts(data.length);
 
             const lowStockParts = data.filter(
                 (part) => Number(part.stockQuantity) <= 10
             );
 
             setLowStockCount(lowStockParts.length);
-
         } catch (error) {
             console.error(error);
         }
@@ -58,128 +59,139 @@ function AdminDashboard() {
         { id: "alerts", label: "Low Stock Alerts" },
     ];
 
+    const getPageTitle = () => {
+        const page = menuItems.find((item) => item.id === activePage);
+        return page ? page.label : "Admin Dashboard";
+    };
+
+    const getPageSubtitle = () => {
+        if (activePage === "dashboard") {
+            return "Vehicle Parts Selling & Inventory Management System";
+        }
+
+        if (activePage === "parts") {
+            return "Manage vehicle parts inventory";
+        }
+
+        if (activePage === "vendors") {
+            return "Manage supplier and vendor records";
+        }
+
+        if (activePage === "staff") {
+            return "Register staff and manage staff roles";
+        }
+
+        if (activePage === "purchase") {
+            return "Create purchase invoices and update stock";
+        }
+
+        if (activePage === "alerts") {
+            return "View parts with low stock quantity";
+        }
+
+        if (activePage === "reports") {
+            return "Generate daily, monthly and yearly reports";
+        }
+
+        return "Admin management section";
+    };
+
     return (
         <div className="admin-layout">
-
-            <aside className="sidebar">
-
-                <h2 className="logo">🔧 VehicleParts</h2>
+            <aside className="admin-sidebar">
+                <div className="brand">
+                    <div className="brand-icon">🔧</div>
+                    <div>
+                        <h2>VehicleParts</h2>
+                        <p>Admin Panel</p>
+                    </div>
+                </div>
 
                 <p className="menu-title">MAIN MENU</p>
 
-                {menuItems.map((item) => (
-                    <button
-                        key={item.id}
-                        className={activePage === item.id ? "active" : ""}
-                        onClick={() => setActivePage(item.id)}
-                    >
-                        {item.label}
-                    </button>
-                ))}
+                <nav className="admin-menu">
+                    {menuItems.map((item) => (
+                        <button
+                            key={item.id}
+                            className={activePage === item.id ? "active" : ""}
+                            onClick={() => setActivePage(item.id)}
+                        >
+                            {item.label}
+                        </button>
+                    ))}
+                </nav>
 
-                <p className="menu-title">ACCOUNT</p>
+                <p className="menu-title account-title">ACCOUNT</p>
 
-                <button>Settings</button>
+                <button className="account-btn">Settings</button>
 
-                <button onClick={handleLogout}>
+                <button className="logout-btn" onClick={handleLogout}>
                     Logout
                 </button>
-
             </aside>
 
-            <main className="main-content">
-
-                {activePage === "dashboard" && (
-
-                    <div className="topbar">
-
-                        <div>
-                            <h1>Admin Dashboard</h1>
-                            <p>
-                                Vehicle Parts Selling & Inventory Management System
-                            </p>
-                        </div>
-
-                        <div className="top-actions">
-                            <span className="admin-badge">Admin</span>
-                        </div>
-
+            <main className="admin-main">
+                <header className="admin-topbar">
+                    <div>
+                        <h1>{getPageTitle()}</h1>
+                        <p>{getPageSubtitle()}</p>
                     </div>
 
-                )}
-
-                {activePage === "parts" && (
-
-                    <div className="topbar">
-
-                        <div>
-                            <h1>Parts Management</h1>
-                            <p>Manage vehicle parts inventory</p>
-                        </div>
-
-                        <div className="top-actions">
-
-                            <button
-                                className="add-btn"
-                                onClick={() => setActivePage("parts")}
-                            >
-                                + Add Part
-                            </button>
-
-                            <span className="admin-badge">Admin</span>
-
-                        </div>
-
-                    </div>
-
-                )}
+                    <span className="admin-badge">Admin</span>
+                </header>
 
                 {activePage === "dashboard" && (
-
                     <>
-
-                        <div className="stats-grid">
-
+                        <section className="stats-grid">
                             <div className="stat-card">
-                                <span className="card-icon">📦</span>
-                                <h3>Total Parts</h3>
-                                <h2>Active</h2>
-                                <p>Inventory overview</p>
+                                <div className="stat-text">
+                                    <h3>Total Parts</h3>
+                                    <h2>{totalParts}</h2>
+                                    <p>Inventory overview</p>
+                                </div>
+
+                                <span className="stat-icon box">📦</span>
                             </div>
 
                             <div className="stat-card warning">
-                                <span className="card-icon">⚠️</span>
-                                <h3>Low Stock</h3>
-                                <h2>
-                                    {lowStockCount}
-                                </h2>
-                                <p>Parts below 10 quantity</p>
+                                <div className="stat-text">
+                                    <h3>Low Stock</h3>
+                                    <h2>{lowStockCount}</h2>
+                                    <p>Parts below 10 quantity</p>
+                                </div>
+
+                                <span className="stat-icon alert">⚠️</span>
                             </div>
 
                             <div className="stat-card">
-                                <span className="card-icon">🏪</span>
-                                <h3>Vendors</h3>
-                                <h2>Managed</h2>
-                                <p>Supplier records</p>
+                                <div className="stat-text">
+                                    <h3>Vendors</h3>
+                                    <h2>Managed</h2>
+                                    <p>Supplier records</p>
+                                </div>
+
+                                <span className="stat-icon shop">🏪</span>
                             </div>
 
                             <div className="stat-card">
-                                <span className="card-icon">📊</span>
-                                <h3>Reports</h3>
-                                <h2>Ready</h2>
-                                <p>Daily / Monthly / Yearly</p>
+                                <div className="stat-text">
+                                    <h3>Reports</h3>
+                                    <h2>Ready</h2>
+                                    <p>Daily / Monthly / Yearly</p>
+                                </div>
+
+                                <span className="stat-icon report">📊</span>
                             </div>
+                        </section>
 
-                        </div>
-
-                        <div className="dashboard-grid">
-
-                            <section className="panel">
-
-                                <h2>Admin Functions</h2>
+                        <section className="dashboard-grid">
+                            <div className="admin-panel">
+                                <div className="panel-header">
+                                    <h2>Admin Functions</h2>
+                                    <p>Quick access to main admin features</p>
+                                </div>
 
                                 <div className="function-list">
-
                                     <div onClick={() => setActivePage("reports")}>
                                         <span>Financial Reports</span>
                                         <button>Open</button>
@@ -204,13 +216,10 @@ function AdminDashboard() {
                                         <span>Vendor CRUD Operations</span>
                                         <button>Open</button>
                                     </div>
-
                                 </div>
+                            </div>
 
-                            </section>
-
-                            <section className="highlight-card">
-
+                            <div className="highlight-card">
                                 <h2>Low Stock Notification</h2>
 
                                 <p>
@@ -222,42 +231,36 @@ function AdminDashboard() {
                                 <button onClick={() => setActivePage("alerts")}>
                                     View Alerts
                                 </button>
+                            </div>
+                        </section>
 
-                            </section>
-
-                        </div>
-
-                        <section className="panel">
-
+                        <section className="admin-panel">
                             <div className="table-header">
-                                <h2>Recent Business Overview</h2>
+                                <div>
+                                    <h2>Recent Business Overview</h2>
+                                    <p>Summary of available admin modules</p>
+                                </div>
+
                                 <input type="text" placeholder="Search..." />
                             </div>
 
                             <table>
-
                                 <thead>
-
                                 <tr>
                                     <th>Module</th>
                                     <th>Description</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
-
                                 </thead>
 
                                 <tbody>
-
                                 <tr>
                                     <td>Parts</td>
-                                    <td>Purchase, edit, delete vehicle parts</td>
+                                    <td>Purchase, edit and delete vehicle parts</td>
                                     <td>
-                                        <span className="status done">
-                                            Active
-                                        </span>
+                                        <span className="status done">Active</span>
                                     </td>
-
                                     <td>
                                         <button
                                             className="details-btn"
@@ -271,13 +274,9 @@ function AdminDashboard() {
                                 <tr>
                                     <td>Vendors</td>
                                     <td>Manage supplier information</td>
-
                                     <td>
-                                        <span className="status pending">
-                                            Pending
-                                        </span>
+                                        <span className="status done">Active</span>
                                     </td>
-
                                     <td>
                                         <button
                                             className="details-btn"
@@ -291,13 +290,9 @@ function AdminDashboard() {
                                 <tr>
                                     <td>Reports</td>
                                     <td>Daily, monthly and yearly financial reports</td>
-
                                     <td>
-                                        <span className="status done">
-                                            Ready
-                                        </span>
+                                        <span className="status ready">Ready</span>
                                     </td>
-
                                     <td>
                                         <button
                                             className="details-btn"
@@ -307,50 +302,49 @@ function AdminDashboard() {
                                         </button>
                                     </td>
                                 </tr>
-
                                 </tbody>
-
                             </table>
-
                         </section>
-
                     </>
-
                 )}
 
                 {activePage === "parts" && <PartsPage />}
-
                 {activePage === "vendors" && <VendorManagement />}
-
                 {activePage === "purchase" && <PurchaseInvoice />}
-
                 {activePage === "alerts" && <LowStockAlerts />}
-
                 {activePage === "staff" && <StaffManagement />}
 
-                {activePage !== "dashboard" &&
-                    activePage !== "parts" &&
-                    activePage !== "vendors" &&
-                    activePage !== "purchase" &&
-                    activePage !== "alerts" &&
-                    activePage !== "staff" && (
-
-                        <section className="panel">
-
-                            <h2>
-                                {menuItems.find((item) => item.id === activePage)?.label}
-                            </h2>
-
+                {activePage === "reports" && (
+                    <section className="admin-panel">
+                        <div className="panel-header">
+                            <h2>Financial Reports</h2>
                             <p>
-                                This section will be developed according to the coursework feature requirement.
+                                Generate and view daily, monthly and yearly financial reports.
                             </p>
+                        </div>
 
-                        </section>
+                        <div className="report-cards">
+                            <div>
+                                <h3>Daily Report</h3>
+                                <p>View daily sales and income summary.</p>
+                                <button>Generate</button>
+                            </div>
 
-                    )}
+                            <div>
+                                <h3>Monthly Report</h3>
+                                <p>View monthly business performance.</p>
+                                <button>Generate</button>
+                            </div>
 
+                            <div>
+                                <h3>Yearly Report</h3>
+                                <p>View yearly financial overview.</p>
+                                <button>Generate</button>
+                            </div>
+                        </div>
+                    </section>
+                )}
             </main>
-
         </div>
     );
 }

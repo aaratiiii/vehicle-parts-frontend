@@ -74,3 +74,9 @@ body,
     font-size: 14px;
     color: #374151;
 }
+
+.role-card:hover {
+    transform: translateY(-4px);
+    border-color: #0f766e;
+    box-shadow: 0 12px 24px rgba(15, 118, 110, 0.15);
+}

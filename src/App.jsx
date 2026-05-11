@@ -1,10 +1,9 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import RoleSelection from "./pages/RoleSelection";
 import AdminDashboard from "./pages/AdminDashboard";
 import StaffDashboard from "./pages/StaffDashboard";
 import CustomerDashboard from "./pages/CustomerDashboard";
-import CustomerProfile from "./pages/CustomerProfile";
 import CustomerRegister from "./pages/CustomerRegister";
 import StaffCustomerRegister from "./pages/StaffCustomerRegister";
 import AdminLogin from "./pages/AdminLogin";
@@ -20,14 +19,20 @@ function App() {
                 <Route path="/" element={<RoleSelection />} />
 
                 <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="/staff" element={<StaffDashboard />} />
-                <Route path="/customer" element={<CustomerDashboard />} />
-                <Route path="/customer/profile" element={<CustomerProfile />} />
                 <Route path="/admin-login" element={<AdminLogin />} />
+
+                <Route path="/staff" element={<StaffDashboard />} />
                 <Route path="/staff-login" element={<StaffLogin />} />
+                <Route path="/staff/customer-register" element={<StaffCustomerRegister />} />
+
+                <Route path="/customer" element={<CustomerDashboard />} />
+                <Route path="/customer/dashboard" element={<CustomerDashboard />} />
+
+                {/* old profile URL redirects to dashboard */}
+                <Route path="/customer/profile" element={<Navigate to="/customer/dashboard" replace />} />
+
                 <Route path="/customer-login" element={<CustomerLogin />} />
                 <Route path="/customer-register" element={<CustomerRegister />} />
-                <Route path="/staff/customer-register" element={<StaffCustomerRegister />} />
             </Routes>
         </BrowserRouter>
     );

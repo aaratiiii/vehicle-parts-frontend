@@ -5,61 +5,110 @@ import "./Auth.css";
 function CustomerRegister() {
     const navigate = useNavigate();
 
-    const [form, setForm] = useState({
-        name: "",
+    const [formData, setFormData] = useState({
+        fullName: "",
         email: "",
         phone: "",
         password: "",
-        vehicle: ""
+        vehicleNumber: "",
+        vehicleBrand: "",
     });
 
     const handleChange = (e) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
+        });
     };
 
-    const handleSubmit = (e) => {
+    const handleRegister = (e) => {
         e.preventDefault();
-
-        if (!form.name || !form.email || !form.password) {
-            alert("Fill required fields");
-            return;
-        }
-
-        alert("Registered Successfully!");
+        alert("Customer account created successfully!");
         navigate("/customer-login");
     };
 
     return (
         <div className="auth-page">
-            <div className="auth-card">
-
+            <div className="auth-card register-card">
                 <div className="auth-form">
                     <h1>Create Account</h1>
-                    <p>Register as a customer</p>
 
-                    <form onSubmit={handleSubmit}>
-                        <label>Full Name</label>
-                        <input name="name" placeholder="Full Name" value={form.name} onChange={handleChange} />
+                    <form onSubmit={handleRegister}>
+                        <div className="register-grid">
+                            <div>
+                                <label>Full Name</label>
+                                <input
+                                    name="fullName"
+                                    type="text"
+                                    placeholder="Full Name"
+                                    value={formData.fullName}
+                                    onChange={handleChange}
+                                />
+                            </div>
 
-                        <label>Email</label>
-                        <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} />
+                            <div>
+                                <label>Email Address</label>
+                                <input
+                                    name="email"
+                                    type="email"
+                                    placeholder="example@gmail.com"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                />
+                            </div>
 
-                        <label>Phone</label>
-                        <input name="phone" placeholder="Phone Number" value={form.phone} onChange={handleChange} />
+                            <div>
+                                <label>Phone Number</label>
+                                <input
+                                    name="phone"
+                                    type="text"
+                                    placeholder="Phone Number"
+                                    value={formData.phone}
+                                    onChange={handleChange}
+                                />
+                            </div>
 
-                        <label>Vehicle Number</label>
-                        <input name="vehicle" placeholder="Vehicle Number" value={form.vehicle} onChange={handleChange} />
+                            <div>
+                                <label>Password</label>
+                                <input
+                                    name="password"
+                                    type="password"
+                                    placeholder="********"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                />
+                            </div>
 
-                        <label>Password</label>
-                        <input name="password" type="password" placeholder="Password" value={form.password} onChange={handleChange} />
+                            <div>
+                                <label>Vehicle Number</label>
+                                <input
+                                    name="vehicleNumber"
+                                    type="text"
+                                    placeholder="BA 12 PA 3456"
+                                    value={formData.vehicleNumber}
+                                    onChange={handleChange}
+                                />
+                            </div>
 
-                        <button className="auth-btn" type="submit">
+                            <div>
+                                <label>Vehicle Brand</label>
+                                <input
+                                    name="vehicleBrand"
+                                    type="text"
+                                    placeholder="Toyota / Honda"
+                                    value={formData.vehicleBrand}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                        </div>
+
+                        <button className="auth-btn register-btn-auth" type="submit">
                             Register
                         </button>
                     </form>
 
                     <p className="auth-footer">
-                        Already have an account?{" "}
+                        Already have an account?
                         <button
                             className="auth-link"
                             onClick={() => navigate("/customer-login")}
@@ -69,8 +118,9 @@ function CustomerRegister() {
                     </p>
                 </div>
 
-                <div className="auth-image"></div>
-
+                <div className="auth-image">
+                    <img src="/images/login-car.png" alt="Car" />
+                </div>
             </div>
         </div>
     );

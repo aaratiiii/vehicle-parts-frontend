@@ -18,22 +18,51 @@ function CustomerLogin() {
     };
 
     return (
-        <div className="customer-layout">
-            <div className="card">
-                <h2>Customer Login</h2>
+        <div className="auth-page">
+            <div className="auth-card">
 
-                <form className="registry-form" onSubmit={handleLogin}>
-                    <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                    <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-                    <button type="submit">Login</button>
-                </form>
+                <div className="auth-form">
+                    <h1>Welcome Back!</h1>
 
-                <p className="auth-footer">
-                    Don’t have an account?{" "}
-                    <button className="auth-link" onClick={() => navigate("/customer-register")}>
-                        Create account
-                    </button>
-                </p>
+                    <form onSubmit={handleLogin}>
+
+                        <label>Email Address</label>
+                        <input
+                            type="email"
+                            placeholder="example@gmail.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            placeholder="********"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+
+                        <button className="auth-btn" type="submit">
+                            Login
+                        </button>
+
+                    </form>
+
+                    <p className="auth-footer">
+                        Don’t have an account?
+                        <button
+                            className="auth-link"
+                            onClick={() => navigate("/customer-register")}
+                        >
+                            Create account
+                        </button>
+                    </p>
+                </div>
+
+                <div className="auth-image">
+                    <img src="/images/login-car.png" alt="Car" />
+                </div>
+
             </div>
         </div>
     );

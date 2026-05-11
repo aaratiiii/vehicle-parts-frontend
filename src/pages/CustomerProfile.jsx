@@ -6,30 +6,45 @@ function CustomerProfile() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        alert("Profile updated successfully!");
+        alert("Profile and vehicle details updated successfully!");
     };
 
     return (
-        <div className="customer-layout">
-            <div className="customer-topbar">
-                <div>
-                    <h1>Profile Settings</h1>
-                    <p>Manage your personal and vehicle details</p>
+        <div className="profile-page">
+            <div className="profile-card">
+                <div className="profile-header">
+                    <div>
+                        <h1>Profile Settings</h1>
+                        <p>Manage your personal profile and vehicle information.</p>
+                    </div>
+
+                    <button onClick={() => navigate("/customer/dashboard")}>
+                        Back to Dashboard
+                    </button>
                 </div>
 
-                <button className="profile-btn" onClick={() => navigate("/customer")}>
-                    Back to Dashboard
-                </button>
-            </div>
+                <form className="profile-form" onSubmit={handleSubmit}>
+                    <h2>Personal Details</h2>
 
-            <div className="card">
-                <h2>Manage Profile</h2>
+                    <div className="profile-grid">
+                        <input type="text" placeholder="Full Name" />
+                        <input type="email" placeholder="Email Address" />
+                        <input type="text" placeholder="Phone Number" />
+                        <input type="text" placeholder="Address" />
+                    </div>
 
-                <form className="registry-form" onSubmit={handleSubmit}>
-                    <input type="text" placeholder="Full Name" name="fullName" required />
-                    <input type="text" placeholder="Phone Number" name="phone" required />
-                    <input type="text" placeholder="Vehicle Number" name="vehicle" required />
-                    <button type="submit">Save Changes</button>
+                    <h2>Vehicle Details</h2>
+
+                    <div className="profile-grid">
+                        <input type="text" placeholder="Vehicle Number" />
+                        <input type="text" placeholder="Vehicle Brand" />
+                        <input type="text" placeholder="Vehicle Model" />
+                        <input type="text" placeholder="Vehicle Type" />
+                    </div>
+
+                    <button className="profile-save-btn" type="submit">
+                        Save Changes
+                    </button>
                 </form>
             </div>
         </div>
