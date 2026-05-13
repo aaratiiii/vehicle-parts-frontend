@@ -126,7 +126,7 @@ function AdminDashboard() {
                 <button className="account-btn">Settings</button>
 
                 <button className="logout-btn" onClick={handleLogout}>
-                    Logout
+                    ↩ Logout
                 </button>
             </aside>
 

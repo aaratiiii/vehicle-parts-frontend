@@ -21,10 +21,7 @@ function StaffCustomerRegister() {
 
     const totalPages = Math.ceil(customers.length / itemsPerPage);
     const startIndex = (currentPage - 1) * itemsPerPage;
-    const paginatedCustomers = customers.slice(
-        startIndex,
-        startIndex + itemsPerPage
-    );
+    const paginatedCustomers = customers.slice(startIndex, startIndex + itemsPerPage);
 
     const handleChange = (e) => {
         setCustomer({
@@ -39,10 +36,10 @@ function StaffCustomerRegister() {
 
             const formatted = data.map((c) => ({
                 id: c.id,
-                name: c.name,
-                phone: c.phone,
+                name: c.fullName || c.name || "N/A",
+                phone: c.phoneNumber || c.phone || "N/A",
                 vehicle: c.vehicleNumber || "N/A",
-                date: "2026-05-09",
+                date: "2026-05-13",
             }));
 
             setCustomers(formatted);
@@ -72,10 +69,10 @@ function StaffCustomerRegister() {
             await registerCustomer({
                 fullName: customer.name,
                 phoneNumber: customer.phone,
-                email: "",
+                email: customer.email,
                 vehicleNumber: customer.vehicle,
-                vehicleBrand: "",
-                vehicleModel: "",
+                vehicleBrand: customer.vehicleBrand,
+                vehicleModel: customer.vehicleModel,
             });
 
             alert("Customer registered successfully.");
@@ -83,7 +80,10 @@ function StaffCustomerRegister() {
             setCustomer({
                 name: "",
                 phone: "",
+                email: "",
                 vehicle: "",
+                vehicleBrand: "",
+                vehicleModel: "",
             });
 
             setCurrentPage(1);
@@ -94,38 +94,58 @@ function StaffCustomerRegister() {
         }
     };
 
+    const handleLogout = () => {
+        localStorage.removeItem("user");
+        navigate("/");
+    };
+
     return (
-        <div className="staff-shell">
+        <div className="staff-layout">
             <aside className="staff-sidebar">
-                <h2 className="staff-logo">🔧 VehicleParts</h2>
+                <div className="staff-brand">
+                    <div className="brand-icon">🔧</div>
+                    <div>
+                        <h2>VehicleParts</h2>
+                        <p>Staff Panel</p>
+                    </div>
+                </div>
 
                 <p className="menu-title">STAFF MENU</p>
 
-                <button onClick={() => navigate("/staff")}>Dashboard</button>
-                <button onClick={() => navigate("/staff")}>Sales Invoice</button>
-                <button onClick={() => navigate("/staff")}>Invoice History</button>
-                <button onClick={() => navigate("/staff")}>Customer Records</button>
-                <button onClick={() => navigate("/staff")}>Customer Reports</button>
+                <nav className="staff-menu">
+                    <button onClick={() => navigate("/staff")}>Dashboard</button>
+                    <button onClick={() => navigate("/staff")}>Sales Invoice</button>
+                    <button onClick={() => navigate("/staff")}>Invoice History</button>
+                    <button onClick={() => navigate("/staff")}>Customer Records</button>
+                    <button onClick={() => navigate("/staff")}>Appointments</button>
+                    <button onClick={() => navigate("/staff")}>Part Requests</button>
+                    <button onClick={() => navigate("/staff")}>Service Reviews</button>
+                    <button onClick={() => navigate("/staff")}>Customer Reports</button>
+                </nav>
 
-                <p className="menu-title">ACCOUNT</p>
+                <p className="menu-title account-title">ACCOUNT</p>
 
                 <button className="active">+ Register Customer</button>
 
-                <button onClick={() => navigate("/")}>Logout</button>
+                <button className="logout-btn" onClick={handleLogout}>
+                    ↩ Logout
+                </button>
             </aside>
 
             <main className="staff-main">
-                <div className="staff-page-banner">
+                <header className="staff-topbar">
                     <div>
-                        <h2>Customer Registration</h2>
-                        <p>
-                            Register new customers with vehicle information
-                            and contact details.
-                        </p>
+                        <h1>Customer Registration</h1>
+                        <p>Register new customers with vehicle information and contact details.</p>
                     </div>
 
-                    <div className="banner-badge">Staff</div>
-                </div>
+                    <div className="topbar-actions">
+                        <button className="register-btn" onClick={() => navigate("/staff")}>
+                            Back to Staff
+                        </button>
+                        <span className="staff-badge">Staff</span>
+                    </div>
+                </header>
 
                 <section className="staff-card">
                     <div className="section-title">
@@ -183,10 +203,8 @@ function StaffCustomerRegister() {
                             value={customer.vehicleModel}
                             onChange={handleChange}
                         />
-                        <button
-                            className="invoice-btn"
-                            onClick={handleRegister}
-                        >
+
+                        <button className="invoice-btn" onClick={handleRegister}>
                             Register Customer
                         </button>
                     </div>
@@ -200,37 +218,39 @@ function StaffCustomerRegister() {
                         </div>
                     </div>
 
-                    <table>
-                        <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Customer Name</th>
-                            <th>Phone</th>
-                            <th>Vehicle Number</th>
-                            <th>Registered Date</th>
-                        </tr>
-                        </thead>
-
-                        <tbody>
-                        {paginatedCustomers.length === 0 ? (
+                    <div className="table-scroll">
+                        <table>
+                            <thead>
                             <tr>
-                                <td colSpan="5" className="empty-row">
-                                    No customers registered yet.
-                                </td>
+                                <th>ID</th>
+                                <th>Customer Name</th>
+                                <th>Phone</th>
+                                <th>Vehicle Number</th>
+                                <th>Registered Date</th>
                             </tr>
-                        ) : (
-                            paginatedCustomers.map((item) => (
-                                <tr key={item.id}>
-                                    <td>{item.id}</td>
-                                    <td>{item.name}</td>
-                                    <td>{item.phone}</td>
-                                    <td>{item.vehicle}</td>
-                                    <td>{item.date}</td>
+                            </thead>
+
+                            <tbody>
+                            {paginatedCustomers.length === 0 ? (
+                                <tr>
+                                    <td colSpan="5" className="empty-row">
+                                        No customers registered yet.
+                                    </td>
                                 </tr>
-                            ))
-                        )}
-                        </tbody>
-                    </table>
+                            ) : (
+                                paginatedCustomers.map((item) => (
+                                    <tr key={item.id}>
+                                        <td>{item.id}</td>
+                                        <td>{item.name}</td>
+                                        <td>{item.phone}</td>
+                                        <td>{item.vehicle}</td>
+                                        <td>{item.date}</td>
+                                    </tr>
+                                ))
+                            )}
+                            </tbody>
+                        </table>
+                    </div>
 
                     <div className="pagination">
                         <button
@@ -243,10 +263,7 @@ function StaffCustomerRegister() {
                         <span>Page {currentPage} of {totalPages || 1}</span>
 
                         <button
-                            disabled={
-                                currentPage === totalPages ||
-                                totalPages === 0
-                            }
+                            disabled={currentPage === totalPages || totalPages === 0}
                             onClick={() => setCurrentPage(currentPage + 1)}
                         >
                             Next

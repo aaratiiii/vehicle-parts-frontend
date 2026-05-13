@@ -21,10 +21,41 @@ function CustomerRegister() {
         });
     };
 
-    const handleRegister = (e) => {
+    const handleRegister = async (e) => {
         e.preventDefault();
-        alert("Customer account created successfully!");
-        navigate("/customer-login");
+
+        try {
+            const response = await fetch("http://localhost:5200/api/Customer/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    fullName: formData.fullName,
+                    email: formData.email,
+                    phoneNumber: formData.phone,
+                    password: formData.password,
+                    vehicleNumber: formData.vehicleNumber,
+                    vehicleBrand: formData.vehicleBrand,
+                    vehicleModel: ""
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.message || "Registration failed.");
+                return;
+            }
+
+            localStorage.setItem("customerId", data.customerId);
+
+            alert("Customer account created successfully!");
+            navigate("/customer-login");
+        } catch (error) {
+            console.error(error);
+            alert("Backend connection failed.");
+        }
     };
 
     return (
@@ -43,6 +74,7 @@ function CustomerRegister() {
                                     placeholder="Full Name"
                                     value={formData.fullName}
                                     onChange={handleChange}
+                                    required
                                 />
                             </div>
 
@@ -54,6 +86,7 @@ function CustomerRegister() {
                                     placeholder="example@gmail.com"
                                     value={formData.email}
                                     onChange={handleChange}
+                                    required
                                 />
                             </div>
 
@@ -65,6 +98,7 @@ function CustomerRegister() {
                                     placeholder="Phone Number"
                                     value={formData.phone}
                                     onChange={handleChange}
+                                    required
                                 />
                             </div>
 
@@ -76,6 +110,7 @@ function CustomerRegister() {
                                     placeholder="********"
                                     value={formData.password}
                                     onChange={handleChange}
+                                    required
                                 />
                             </div>
 
@@ -87,6 +122,7 @@ function CustomerRegister() {
                                     placeholder="BA 12 PA 3456"
                                     value={formData.vehicleNumber}
                                     onChange={handleChange}
+                                    required
                                 />
                             </div>
 
