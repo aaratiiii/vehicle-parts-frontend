@@ -13,6 +13,7 @@ function AdminDashboard() {
     const [activePage, setActivePage] = useState("dashboard");
     const [lowStockCount, setLowStockCount] = useState(0);
     const [totalParts, setTotalParts] = useState(0);
+    const [reportData, setReportData] = useState(null);
 
     const navigate = useNavigate();
 
@@ -44,6 +45,23 @@ function AdminDashboard() {
         }
     };
 
+    const generateReport = async (type) => {
+        try {
+            const response = await fetch(`http://localhost:5200/api/SalesInvoice/report/${type}`);
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert("Failed to generate report.");
+                return;
+            }
+
+            setReportData(data);
+        } catch (error) {
+            console.error(error);
+            alert("Backend connection failed.");
+        }
+    };
+
     const handleLogout = () => {
         localStorage.removeItem("user");
         navigate("/");
@@ -65,34 +83,13 @@ function AdminDashboard() {
     };
 
     const getPageSubtitle = () => {
-        if (activePage === "dashboard") {
-            return "Vehicle Parts Selling & Inventory Management System";
-        }
-
-        if (activePage === "parts") {
-            return "Manage vehicle parts inventory";
-        }
-
-        if (activePage === "vendors") {
-            return "Manage supplier and vendor records";
-        }
-
-        if (activePage === "staff") {
-            return "Register staff and manage staff roles";
-        }
-
-        if (activePage === "purchase") {
-            return "Create purchase invoices and update stock";
-        }
-
-        if (activePage === "alerts") {
-            return "View parts with low stock quantity";
-        }
-
-        if (activePage === "reports") {
-            return "Generate daily, monthly and yearly reports";
-        }
-
+        if (activePage === "dashboard") return "Vehicle Parts Selling & Inventory Management System";
+        if (activePage === "parts") return "Manage vehicle parts inventory";
+        if (activePage === "vendors") return "Manage supplier and vendor records";
+        if (activePage === "staff") return "Register staff and manage staff roles";
+        if (activePage === "purchase") return "Create purchase invoices and update stock";
+        if (activePage === "alerts") return "View parts with low stock quantity";
+        if (activePage === "reports") return "Generate daily, monthly and yearly reports";
         return "Admin management section";
     };
 
@@ -327,21 +324,63 @@ function AdminDashboard() {
                             <div>
                                 <h3>Daily Report</h3>
                                 <p>View daily sales and income summary.</p>
-                                <button>Generate</button>
+                                <button onClick={() => generateReport("daily")}>Generate</button>
                             </div>
 
                             <div>
                                 <h3>Monthly Report</h3>
                                 <p>View monthly business performance.</p>
-                                <button>Generate</button>
+                                <button onClick={() => generateReport("monthly")}>Generate</button>
                             </div>
 
                             <div>
                                 <h3>Yearly Report</h3>
                                 <p>View yearly financial overview.</p>
-                                <button>Generate</button>
+                                <button onClick={() => generateReport("yearly")}>Generate</button>
                             </div>
                         </div>
+
+                        {reportData && (
+                            <div className="admin-panel" style={{ marginTop: "30px" }}>
+                                <div className="panel-header">
+                                    <h2>{reportData.reportType}</h2>
+                                    <p>{reportData.date || reportData.month || reportData.year}</p>
+                                </div>
+
+                                <table>
+                                    <tbody>
+                                    <tr>
+                                        <td>Total Invoices</td>
+                                        <td>{reportData.totalInvoices}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Sales</td>
+                                        <td>Rs. {reportData.totalSales}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Discount</td>
+                                        <td>Rs. {reportData.totalDiscount}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Final Income</td>
+                                        <td>Rs. {reportData.finalIncome}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Paid Invoices</td>
+                                        <td>{reportData.paidInvoices}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Pending Invoices</td>
+                                        <td>{reportData.pendingInvoices}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Credit Invoices</td>
+                                        <td>{reportData.creditInvoices}</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </section>
                 )}
             </main>
