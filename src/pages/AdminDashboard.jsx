@@ -47,7 +47,10 @@ function AdminDashboard() {
 
     const generateReport = async (type) => {
         try {
-            const response = await fetch(`http://localhost:5200/api/SalesInvoice/report/${type}`);
+            const response = await fetch(
+                `http://localhost:5200/api/SalesInvoice/report/${type}`
+            );
+
             const data = await response.json();
 
             if (!response.ok) {
@@ -60,6 +63,25 @@ function AdminDashboard() {
             console.error(error);
             alert("Backend connection failed.");
         }
+    };
+
+    const downloadReportPdf = () => {
+        const printContent = document.getElementById("financial-report-pdf");
+
+        if (!printContent) {
+            alert("Please generate a report first.");
+            return;
+        }
+
+        const originalContent = document.body.innerHTML;
+
+        document.body.innerHTML = printContent.innerHTML;
+
+        window.print();
+
+        document.body.innerHTML = originalContent;
+
+        window.location.reload();
     };
 
     const handleLogout = () => {
@@ -83,13 +105,27 @@ function AdminDashboard() {
     };
 
     const getPageSubtitle = () => {
-        if (activePage === "dashboard") return "Vehicle Parts Selling & Inventory Management System";
-        if (activePage === "parts") return "Manage vehicle parts inventory";
-        if (activePage === "vendors") return "Manage supplier and vendor records";
-        if (activePage === "staff") return "Register staff and manage staff roles";
-        if (activePage === "purchase") return "Create purchase invoices and update stock";
-        if (activePage === "alerts") return "View parts with low stock quantity";
-        if (activePage === "reports") return "Generate daily, monthly and yearly reports";
+        if (activePage === "dashboard")
+            return "Vehicle Parts Selling & Inventory Management System";
+
+        if (activePage === "parts")
+            return "Manage vehicle parts inventory";
+
+        if (activePage === "vendors")
+            return "Manage supplier and vendor records";
+
+        if (activePage === "staff")
+            return "Register staff and manage staff roles";
+
+        if (activePage === "purchase")
+            return "Create purchase invoices and update stock";
+
+        if (activePage === "alerts")
+            return "View parts with low stock quantity";
+
+        if (activePage === "reports")
+            return "Generate daily, monthly and yearly reports";
+
         return "Admin management section";
     };
 
@@ -98,6 +134,7 @@ function AdminDashboard() {
             <aside className="admin-sidebar">
                 <div className="brand">
                     <div className="brand-icon">🔧</div>
+
                     <div>
                         <h2>VehicleParts</h2>
                         <p>Admin Panel</p>
@@ -315,6 +352,7 @@ function AdminDashboard() {
                     <section className="admin-panel">
                         <div className="panel-header">
                             <h2>Financial Reports</h2>
+
                             <p>
                                 Generate and view daily, monthly and yearly financial reports.
                             </p>
@@ -323,28 +361,55 @@ function AdminDashboard() {
                         <div className="report-cards">
                             <div>
                                 <h3>Daily Report</h3>
+
                                 <p>View daily sales and income summary.</p>
-                                <button onClick={() => generateReport("daily")}>Generate</button>
+
+                                <button onClick={() => generateReport("daily")}>
+                                    Generate
+                                </button>
                             </div>
 
                             <div>
                                 <h3>Monthly Report</h3>
+
                                 <p>View monthly business performance.</p>
-                                <button onClick={() => generateReport("monthly")}>Generate</button>
+
+                                <button onClick={() => generateReport("monthly")}>
+                                    Generate
+                                </button>
                             </div>
 
                             <div>
                                 <h3>Yearly Report</h3>
+
                                 <p>View yearly financial overview.</p>
-                                <button onClick={() => generateReport("yearly")}>Generate</button>
+
+                                <button onClick={() => generateReport("yearly")}>
+                                    Generate
+                                </button>
                             </div>
                         </div>
 
                         {reportData && (
-                            <div className="admin-panel" style={{ marginTop: "30px" }}>
+                            <div
+                                id="financial-report-pdf"
+                                className="admin-panel"
+                                style={{ marginTop: "30px" }}
+                            >
                                 <div className="panel-header">
-                                    <h2>{reportData.reportType}</h2>
-                                    <p>{reportData.date || reportData.month || reportData.year}</p>
+                                    <div>
+                                        <h2>{reportData.reportType}</h2>
+
+                                        <p>
+                                            {reportData.date ||
+                                                reportData.month ||
+                                                reportData.year}
+                                        </p>
+                                    </div>
+
+                                    <button className="report-download-btn" onClick={downloadReportPdf}>
+                                        Download PDF
+                                    </button>
                                 </div>
 
                                 <table>
@@ -353,26 +418,32 @@ function AdminDashboard() {
                                         <td>Total Invoices</td>
                                         <td>{reportData.totalInvoices}</td>
                                     </tr>
+
                                     <tr>
                                         <td>Total Sales</td>
                                         <td>Rs. {reportData.totalSales}</td>
                                     </tr>
+
                                     <tr>
                                         <td>Total Discount</td>
                                         <td>Rs. {reportData.totalDiscount}</td>
                                     </tr>
+
                                     <tr>
                                         <td>Final Income</td>
                                         <td>Rs. {reportData.finalIncome}</td>
                                     </tr>
+
                                     <tr>
                                         <td>Paid Invoices</td>
                                         <td>{reportData.paidInvoices}</td>
                                     </tr>
+
                                     <tr>
                                         <td>Pending Invoices</td>
                                         <td>{reportData.pendingInvoices}</td>
                                     </tr>
+
                                     <tr>
                                         <td>Credit Invoices</td>
                                         <td>{reportData.creditInvoices}</td>

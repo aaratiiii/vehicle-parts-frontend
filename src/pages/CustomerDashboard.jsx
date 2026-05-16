@@ -1,6 +1,6 @@
 import "./CustomerDashboard.css";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function CustomerDashboard() {
     const navigate = useNavigate();
@@ -12,7 +12,72 @@ function CustomerDashboard() {
     const [vehicles, setVehicles] = useState([]);
     const [profileSaved, setProfileSaved] = useState(false);
 
+    const [bookingPage, setBookingPage] = useState(1);
+    const bookingsPerPage = 5;
+
     const customerId = Number(localStorage.getItem("customerId")) || 1;
+
+    useEffect(() => {
+        loadAppointmentHistory();
+    }, []);
+
+    const loadAppointmentHistory = async () => {
+        try {
+            const response = await fetch(
+                `http://localhost:5200/api/Customer/appointments/${customerId}`
+            );
+
+            if (!response.ok) {
+                console.error("Failed to load appointments");
+                return;
+            }
+
+            const data = await response.json();
+            setAppointments(data || []);
+        } catch (error) {
+            console.error("Failed to load appointment history", error);
+        }
+    };
+
+    const totalBookingPages = Math.ceil(appointments.length / bookingsPerPage);
+
+    const paginatedAppointments = appointments.slice(
+        (bookingPage - 1) * bookingsPerPage,
+        bookingPage * bookingsPerPage
+    );
+
+    const deleteAppointment = async (id) => {
+        const confirmDelete = window.confirm(
+            "Are you sure you want to delete this appointment?"
+        );
+
+        if (!confirmDelete) return;
+
+        try {
+            const response = await fetch(
+                `http://localhost:5200/api/Customer/appointments/${id}`,
+                {
+                    method: "DELETE",
+                }
+            );
+
+            if (!response.ok) {
+                alert("Failed to delete appointment.");
+                return;
+            }
+
+            alert("Appointment deleted successfully.");
+
+            if (paginatedAppointments.length === 1 && bookingPage > 1) {
+                setBookingPage(bookingPage - 1);
+            }
+
+            loadAppointmentHistory();
+        } catch (error) {
+            console.error(error);
+            alert("Backend connection failed.");
+        }
+    };
 
     const logout = () => {
         navigate("/");
@@ -70,9 +135,10 @@ function CustomerDashboard() {
                 return;
             }
 
-            setAppointments([...appointments, appointment]);
             alert("Appointment booked successfully!");
             e.target.reset();
+            setBookingPage(1);
+            loadAppointmentHistory();
         } catch (error) {
             console.error(error);
             alert("Backend connection failed. Appointment was not saved.");
@@ -303,13 +369,74 @@ function CustomerDashboard() {
                                 </div>
                             </form>
 
-                            {appointments.map((a, index) => (
-                                <div className="about-card" key={index}>
-                                    <h3>{a.serviceType}</h3>
-                                    <p>Status: {a.status}</p>
-                                    <p>Notes: {a.notes}</p>
-                                </div>
-                            ))}
+                            <div className="booking-history" style={{ marginTop: "30px" }}>
+                                <h2>Booking History</h2>
+                                <p>Your previous and current appointment bookings.</p>
+
+                                {appointments.length === 0 ? (
+                                    <p className="empty-message">No appointments booked yet.</p>
+                                ) : (
+                                    <>
+                                        <table className="history-table">
+                                            <thead>
+                                            <tr>
+                                                <th>Service</th>
+                                                <th>Date</th>
+                                                <th>Time</th>
+                                                <th>Status</th>
+                                                <th>Notes</th>
+                                                <th>Action</th>
+                                            </tr>
+                                            </thead>
+
+                                            <tbody>
+                                            {paginatedAppointments.map((a, index) => (
+                                                <tr key={index}>
+                                                    <td>{a.serviceType}</td>
+                                                    <td>{new Date(a.appointmentDate).toLocaleDateString()}</td>
+                                                    <td>
+                                                        {new Date(a.appointmentDate).toLocaleTimeString([], {
+                                                            hour: "2-digit",
+                                                            minute: "2-digit"
+                                                        })}
+                                                    </td>
+                                                    <td>{a.status}</td>
+                                                    <td>{a.notes}</td>
+                                                    <td>
+                                                        <button
+                                                            className="delete-appointment-btn"
+                                                            onClick={() => deleteAppointment(a.id)}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            </tbody>
+                                        </table>
+
+                                        <div className="pagination">
+                                            <button
+                                                disabled={bookingPage === 1}
+                                                onClick={() => setBookingPage(bookingPage - 1)}
+                                            >
+                                                Previous
+                                            </button>
+
+                                            <span>
+                                                Page {bookingPage} of {totalBookingPages || 1}
+                                            </span>
+
+                                            <button
+                                                disabled={bookingPage === totalBookingPages || totalBookingPages === 0}
+                                                onClick={() => setBookingPage(bookingPage + 1)}
+                                            >
+                                                Next
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
                         </div>
                     </section>
                 )}
@@ -394,14 +521,20 @@ function CustomerDashboard() {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {appointments.map((a, index) => (
-                                    <tr key={index}>
-                                        <td>{a.appointmentDate.substring(0, 10)}</td>
-                                        <td>{a.serviceType}</td>
-                                        <td>{a.status}</td>
-                                        <td>-</td>
+                                {appointments.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="4">No purchase or service history found.</td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    appointments.map((a, index) => (
+                                        <tr key={index}>
+                                            <td>{new Date(a.appointmentDate).toLocaleDateString()}</td>
+                                            <td>{a.serviceType}</td>
+                                            <td>{a.status}</td>
+                                            <td>-</td>
+                                        </tr>
+                                    ))
+                                )}
                                 </tbody>
                             </table>
                         </div>

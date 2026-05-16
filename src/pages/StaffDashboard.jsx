@@ -12,6 +12,7 @@ function StaffDashboard() {
     const [appointments, setAppointments] = useState([]);
     const [partRequests, setPartRequests] = useState([]);
     const [reviews, setReviews] = useState([]);
+    const [parts, setParts] = useState([]);
 
     const [invoice, setInvoice] = useState({
         customer: "",
@@ -28,7 +29,18 @@ function StaffDashboard() {
         loadAppointments();
         loadPartRequests();
         loadReviews();
+        loadParts();
     }, []);
+
+    const loadParts = async () => {
+        try {
+            const response = await fetch("http://localhost:5200/api/Parts");
+            const data = await response.json();
+            setParts(data || []);
+        } catch (error) {
+            console.error("Failed to load parts", error);
+        }
+    };
 
     const loadCustomers = async () => {
         try {
@@ -120,6 +132,15 @@ function StaffDashboard() {
             return;
         }
 
+        const selectedPart = parts.find(
+            (part) => part.name.toLowerCase() === invoice.part.trim().toLowerCase()
+        );
+
+        if (!selectedPart) {
+            alert("Part not found. Please type the exact part name from inventory.");
+            return;
+        }
+
         try {
             const response = await fetch("http://localhost:5200/api/SalesInvoice", {
                 method: "POST",
@@ -134,7 +155,7 @@ function StaffDashboard() {
                     paymentStatus: invoice.paymentStatus,
                     items: [
                         {
-                            partId: parseInt(invoice.part),
+                            partId: selectedPart.id,
                             quantity: parseInt(invoice.quantity),
                         },
                     ],
@@ -162,6 +183,7 @@ function StaffDashboard() {
 
             loadInvoiceHistory();
             loadCustomers();
+            loadParts();
             setActivePage("invoices");
         } catch (error) {
             console.error(error);
@@ -418,12 +440,13 @@ function StaffDashboard() {
                                 <input name="customer" placeholder="Customer Name" value={invoice.customer} onChange={handleInvoiceChange} />
                                 <input name="customerEmail" type="email" placeholder="Customer Email" value={invoice.customerEmail} onChange={handleInvoiceChange} />
 
-                                <select name="part" value={invoice.part} onChange={handleInvoiceChange}>
-                                    <option value="">Select Part</option>
-                                    <option value="4">Wheel</option>
-                                    <option value="5">Steering</option>
-                                    <option value="6">Engine</option>
-                                </select>
+                                <input
+                                    name="part"
+                                    type="text"
+                                    placeholder="Enter Part Name"
+                                    value={invoice.part}
+                                    onChange={handleInvoiceChange}
+                                />
 
                                 <input name="price" type="number" placeholder="Price for Preview" value={invoice.price} onChange={handleInvoiceChange} />
                                 <input name="quantity" type="number" placeholder="Quantity" value={invoice.quantity} onChange={handleInvoiceChange} />
